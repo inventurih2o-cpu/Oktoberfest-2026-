@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organigramm Universum – Das Mannheimer Oktoberfest</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #030010;
+            color: #e8e4df;
+            height: 100vh;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        canvas#starfield {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+
+        canvas#universe {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        /* Title Overlay */
+        .title-overlay {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .title-overlay h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4af37, #f5d76e, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            text-shadow: 0 0 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .title-overlay .sub {
+            font-size: 0.7rem;
+            color: rgba(212, 175, 55, 0.4);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(10, 5, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            padding: 20px 32px;
+            min-width: 320px;
+            max-width: 500px;
+            text-align: center;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+
+        .info-panel.visible {
+            opacity: 1;
+        }
+
+        .info-panel .panel-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .info-panel .panel-dept {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f5d76e;
+            margin-bottom: 4px;
+        }
+
+        .info-panel .panel-lead {
+            font-size: 0.9rem;
+            color: rgba(212, 175, 55, 0.7);
+            margin-bottom: 4px;
+        }
+
+        .info-panel .panel-team {
+            font-size: 0.78rem;
+            color: rgba(232, 228, 223, 0.4);
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .info-panel .panel-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .info-panel .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            font-size: 0.68rem;
+            color: rgba(232, 228, 223, 0.5);
+        }
+
+        /* Legend */
+        .legend {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.65rem;
+            color: rgba(232, 228, 223, 0.35);
+            letter-spacing: 0.5px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Controls hint */
+        .controls {
+            position: fixed;
+            bottom: 12px;
+            right: 20px;
+            z-index: 10;
+            font-size: 0.6rem;
+            color: rgba(232, 228, 223, 0.2);
+            text-align: right;
+            letter-spacing: 0.5px;
+        }
+
+        /* Close button for focused state */
+        .close-btn {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: rgba(212, 175, 55, 0.8);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn.visible { display: flex; }
+        .close-btn:hover {
+            background: rgba(212, 175, 55, 0.3);
+            color: #f5d76e;
+        }
+
+        .info-panel.locked {
+            pointer-events: auto;
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Nav links */
+        .nav-links {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 8px;
+            color: rgba(212, 175, 55, 0.6);
+            text-decoration: none;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(212, 175, 55, 0.2);
+            color: rgba(212, 175, 55, 0.9);
+        }
+
+        @media (max-width: 768px) {
+            .legend { display: none; }
+            .info-panel { min-width: 260px; max-width: 90vw; padding: 16px 20px; bottom: 16px; }
+            .controls { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<canvas id="universe"></canvas>
+
+<div class="title-overlay">
+    <h1>Das Mannheimer Oktoberfest</h1>
+    <div class="sub">Organigramm &middot; Universum</div>
+</div>
+
+<div class="nav-links">
+    <a href="index.html">Kartenansicht</a>
+    <a href="mindmap.html" style="margin-left:6px;">Mindmap</a>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="info-panel" id="infoPanel">
+    <div class="panel-icon" id="panelIcon"></div>
+    <div class="panel-dept" id="panelDept"></div>
+    <div class="panel-lead" id="panelLead"></div>
+    <div class="panel-team" id="panelTeam"></div>
+    <div class="panel-tags" id="panelTags"></div>
+</div>
+
+<div class="controls">
+    Klick auf Planet oder Umlaufbahn zum Fokussieren<br>
+    Scrollen zum Zoomen &middot; Ziehen zum Bewegen
+</div>
+
+<button class="close-btn" id="closeBtn" title="Fokus aufheben">✕</button>
+
+<script>
+// ─── FOCUS STATE ───
+let focusedPlanet = null;       // single planet focus
+let focusedOrbitIndex = -1;     // orbit focus (-1 = none)
+let focusAnimProgress = 0;      // 0→1 animation progress
+let focusAnimating = false;
+let focusTargetZoom = 1;
+let focusTargetPanX = 0;
+let focusTargetPanY = 0;
+let preFocusZoom = 1;
+let preFocusPanX = 0;
+let preFocusPanY = 0;
+let frozenTime = 0;             // timestamp when frozen
+
+// ─── DATA ───
+const categories = {
+    admin:      { label: 'Administration',    color: '#4a9eff', glow: 'rgba(74,158,255,' },
+    marketing:  { label: 'Marketing & Medien', color: '#e74c8b', glow: 'rgba(231,76,139,' },
+    production: { label: 'Produktion',         color: '#50c878', glow: 'rgba(80,200,120,' },
+    gastro:     { label: 'Gastronomie',        color: '#ff8c42', glow: 'rgba(255,140,66,' },
+    service:    { label: 'Service & Sicherheit', color: '#9b72cf', glow: 'rgba(155,114,207,' },
+    infra:      { label: 'Infrastruktur',      color: '#5bc0be', glow: 'rgba(91,192,190,' },
+};
+
+const departments = [
+    {
+        name: 'Geschäftsstelle', icon: '🏢', cat: 'admin',
+        lead: 'Sabine Allenberger', team: '',
+        tags: ['Büroleitung','Abendkasse','Abrechnung','Rechnungswesen','Ticketing','Info Hotline'],
+        orbitIndex: 0, angle: 0
+    },
+    {
+        name: 'Finanzen & Controlling', icon: '📊', cat: 'admin',
+        lead: 'Stefan Haas', team: '',
+        tags: ['Finanzwesen','Controlling','Budgets','Analysen','Banken','Wirtschaftsprüfer','Reporting'],
+        orbitIndex: 0, angle: 0.45
+    },
+    {
+        name: 'Personal', icon: '👥', cat: 'admin',
+        lead: 'Dr. Andrea Kiegele', team: 'Maya Kiegele',
+        tags: ['Personalleitung','Mitarbeiterverträge','Personalanmeldungen','Abrechnungen'],
+        orbitIndex: 0, angle: 0.9
+    },
+    {
+        name: 'Kommunikation & Sponsoring', icon: '📣', cat: 'marketing',
+        lead: 'Arno Kiegele', team: 'Sabine Allenberger, Maya Kiegele, Finja Schröder',
+        tags: ['Marketing','Verkaufstiming','Sponsorenakquise','Social Media'],
+        orbitIndex: 1, angle: 0.3
+    },
+    {
+        name: 'Pressearbeit', icon: '📰', cat: 'marketing',
+        lead: 'Annette Müller', team: '',
+        tags: ['Presse','Öffentlichkeitsarbeit'],
+        orbitIndex: 1, angle: 1.1
+    },
+    {
+        name: 'Website & Buchung', icon: '🌐', cat: 'marketing',
+        lead: 'Millenium / M. Nollenberger', team: 'Marvin Engelmann, Nicole Kühlper',
+        tags: ['CI','Website','Grafiken','Werbschilder','Designs','Mediakampagnen'],
+        orbitIndex: 1, angle: 1.9
+    },
+    {
+        name: 'Emotionaler Musikfaktor', icon: '🎸', cat: 'marketing',
+        lead: 'Rolf Stahlhofen', team: '',
+        tags: ['Musik','Emotion','Live','Stimmung','Seele des Fests'],
+        orbitIndex: 1, angle: 2.7
+    },
+    {
+        name: 'Produktion / Logistik', icon: '🔧', cat: 'production',
+        lead: 'Matthias Hermann', team: 'Marius, Lars, Fabi',
+        tags: ['Aufbau','Große Gewerke','Strom','Dekoration','Vorplatz','Stände','Getränkelogistik','Abbau'],
+        orbitIndex: 2, angle: 0.2
+    },
+    {
+        name: 'Lager', icon: '📦', cat: 'production',
+        lead: 'Flynn Kiegele', team: '',
+        tags: ['Lagerverwaltung','Materiallieferungen'],
+        orbitIndex: 2, angle: 1.0
+    },
+    {
+        name: 'Fuhrpark', icon: '🚛', cat: 'production',
+        lead: 'Frank Eschberger', team: 'Patrick Löffler, Marc',
+        tags: ['Hebefahrzeuge','Tanks','Cherry Picker','Boden'],
+        orbitIndex: 2, angle: 1.8
+    },
+    {
+        name: 'Showlabor – Lichtdesign', icon: '🎛️', cat: 'production',
+        lead: 'Günter Jäckle', team: 'Showlabor',
+        tags: ['Lichtdesign','Showkonzept'],
+        orbitIndex: 2, angle: 2.6
+    },
+    {
+        name: 'Ton & Licht – Around', icon: '🔊', cat: 'production',
+        lead: 'Around GmbH', team: 'Stefan (Ton FOH), Julian (Lichtoperator)',
+        tags: ['Ton FOH','Lichtoperator','Tontechnik','Lichttechnik'],
+        orbitIndex: 2, angle: 3.4
+    },
+    {
+        name: 'Musikalische Acts', icon: '🎶', cat: 'production',
+        lead: 'Live-Programm 2026', team: '',
+        tags: ['Bergluft','Störzelbacher & Strings','Ois Easy','Münchner G\'schichten','Blechblos\'n'],
+        orbitIndex: 2, angle: 4.2
+    },
+    {
+        name: 'Speisen & Getränke', icon: '🍳', cat: 'gastro',
+        lead: 'Corinna Ludkowski', team: 'Volmar (Küchenchef), Tobias',
+        tags: ['Erfassung','Küche','Küchenablauf','Speisen'],
+        orbitIndex: 3, angle: 0.0
+    },
+    {
+        name: 'Rudis Bar', icon: '🍸', cat: 'gastro',
+        lead: 'Barleitung', team: 'Nils, Celsius',
+        tags: ['Teamleitung','Inventur','Bar'],
+        orbitIndex: 3, angle: 0.7
+    },
+    {
+        name: '7. Himmel', icon: '✨', cat: 'gastro',
+        lead: 'Erika', team: 'Barth de Bruijn (DJ)',
+        tags: ['VIP-Bereich','DJ','Exklusiv'],
+        orbitIndex: 3, angle: 1.4
+    },
+    {
+        name: 'Kasse', icon: '💰', cat: 'gastro',
+        lead: 'Petra Jakob', team: 'Dana Jakob',
+        tags: ['Kassenauswahl','Kassenbetrieb'],
+        orbitIndex: 3, angle: 2.1
+    },
+    {
+        name: 'Spülen', icon: '🍽️', cat: 'gastro',
+        lead: 'Kaya Schütz', team: 'Vedat Alicioglu',
+        tags: ['Einweisung','Waren ziehen','2x täglich'],
+        orbitIndex: 3, angle: 2.8
+    },
+    {
+        name: 'Sicherheit', icon: '🛡️', cat: 'service',
+        lead: 'Dietmar Trempert', team: 'Marcus Pabst',
+        tags: ['Sicherheitskonzept','Polizei','Durchführung'],
+        orbitIndex: 4, angle: 0.5
+    },
+    {
+        name: 'Reinigung', icon: '🧹', cat: 'service',
+        lead: 'Firma Weidner', team: '',
+        tags: ['Zeltreinigung','Vor Event','Nach Event'],
+        orbitIndex: 4, angle: 1.8
+    },
+    {
+        name: 'Holz & Pergola', icon: '🪵', cat: 'infra',
+        lead: 'Csabi Treso', team: '',
+        tags: ['Holzarbeiten','Pergola','Barrieren'],
+        orbitIndex: 5, angle: 0.0
+    },
+    {
+        name: 'Zeltbau & Giebel', icon: '🏗️', cat: 'infra',
+        lead: 'Daniela Hiel', team: '',
+        tags: ['Giebel','Zeltstruktur'],
+        orbitIndex: 5, angle: 0.55
+    },
+    {
+        name: 'Innengestaltung', icon: '🎨', cat: 'infra',
+        lead: 'Timo', team: '',
+        tags: ['Deckendeko','Innengestaltung'],
+        orbitIndex: 5, angle: 1.1
+    },
+    {
+        name: 'Maler', icon: '🖌️', cat: 'infra',
+        lead: 'Amando Cepollaro', team: '',
+        tags: ['Malerarbeiten','Sanierung'],
+        orbitIndex: 5, angle: 1.65
+    },
+    {
+        name: 'Elektro', icon: '⚡', cat: 'infra',
+        lead: 'Joachim Ries', team: 'Sax, Klee, Ralf',
+        tags: ['Elektroanschlüsse','Leitungen'],
+        orbitIndex: 5, angle: 2.2
+    },
+    {
+        name: 'Heizung', icon: '🔥', cat: 'infra',
+        lead: 'Duborg', team: '',
+        tags: ['Heizanlage','Wärme'],
+        orbitIndex: 5, angle: 2.75
+    },
+    {
+        name: 'Licht & Klima', icon: '💡', cat: 'infra',
+        lead: 'KOS Klima', team: 'Heike',
+        tags: ['Lichttechnik','Klimaanlage','midi','360'],
+        orbitIndex: 5, angle: 3.3
+    },
+    {
+        name: 'WC & Sanitär', icon: '🚿', cat: 'infra',
+        lead: 'D&T Service', team: '',
+        tags: ['WC-Container','Garnituren','Anschluss'],
+        orbitIndex: 5, angle: 3.85
+    },
+    {
+        name: 'Erdarbeiten', icon: '⛏️', cat: 'infra',
+        lead: 'Merx', team: '',
+        tags: ['Erdarbeiten','Gefälle'],
+        orbitIndex: 5, angle: 4.4
+    },
+    {
+        name: 'Metall', icon: '🔩', cat: 'infra',
+        lead: 'Metallbau', team: '',
+        tags: ['Metallarbeiten','Konstruktion'],
+        orbitIndex: 5, angle: 4.95
+    },
+];
+
+// ─── ORBIT CONFIG ───
+const orbitConfigs = [
+    { radius: 0.12, speed: 0.00025, label: 'Administration' },
+    { radius: 0.19, speed: 0.00020, label: 'Marketing' },
+    { radius: 0.26, speed: 0.00016, label: 'Produktion' },
+    { radius: 0.34, speed: 0.00012, label: 'Gastronomie' },
+    { radius: 0.41, speed: 0.00009, label: 'Service' },
+    { radius: 0.48, speed: 0.00006, label: 'Infrastruktur' },
+];
+
+// ─── STARFIELD ───
+const sfCanvas = document.getElementById('starfield');
+const sfCtx = sfCanvas.getContext('2d');
+let stars = [];
+
+function initStarfield() {
+    sfCanvas.width = window.innerWidth * devicePixelRatio;
+    sfCanvas.height = window.innerHeight * devicePixelRatio;
+    sfCanvas.style.width = window.innerWidth + 'px';
+    sfCanvas.style.height = window.innerHeight + 'px';
+
+    stars = [];
+    const count = Math.floor((sfCanvas.width * sfCanvas.height) / 3000);
+    for (let i = 0; i < count; i++) {
+        stars.push({
+            x: Math.random() * sfCanvas.width,
+            y: Math.random() * sfCanvas.height,
+            r: Math.random() * 1.2 + 0.2,
+            a: Math.random() * 0.6 + 0.1,
+            twinkleSpeed: Math.random() * 0.003 + 0.001,
+            twinklePhase: Math.random() * Math.PI * 2,
+        });
+    }
+}
+
+function drawStarfield(time) {
+    sfCtx.clearRect(0, 0, sfCanvas.width, sfCanvas.height);
+
+    // Subtle nebula
+    const cx = sfCanvas.width * 0.5, cy = sfCanvas.height * 0.5;
+    const nebula = sfCtx.createRadialGradient(cx, cy, 0, cx, cy, sfCanvas.width * 0.4);
+    nebula.addColorStop(0, 'rgba(40, 20, 80, 0.12)');
+    nebula.addColorStop(0.5, 'rgba(20, 10, 50, 0.06)');
+    nebula.addColorStop(1, 'transparent');
+    sfCtx.fillStyle = nebula;
+    sfCtx.fillRect(0, 0, sfCanvas.width, sfCanvas.height);
+
+    // Second nebula
+    const n2 = sfCtx.createRadialGradient(cx * 0.6, cy * 1.3, 0, cx * 0.6, cy * 1.3, sfCanvas.width * 0.3);
+    n2.addColorStop(0, 'rgba(60, 20, 20, 0.08)');
+    n2.addColorStop(1, 'transparent');
+    sfCtx.fillStyle = n2;
+    sfCtx.fillRect(0, 0, sfCanvas.width, sfCanvas.height);
+
+    for (const s of stars) {
+        const flicker = Math.sin(time * s.twinkleSpeed + s.twinklePhase) * 0.3 + 0.7;
+        sfCtx.beginPath();
+        sfCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sfCtx.fillStyle = `rgba(220, 220, 240, ${s.a * flicker})`;
+        sfCtx.fill();
+    }
+}
+
+// ─── UNIVERSE CANVAS ───
+const uCanvas = document.getElementById('universe');
+const ctx = uCanvas.getContext('2d');
+let W, H, dpr;
+let centerX, centerY;
+let zoom = 1;
+let panX = 0, panY = 0;
+let hoveredPlanet = null;
+let time = 0;
+
+function resize() {
+    dpr = devicePixelRatio;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    uCanvas.width = W * dpr;
+    uCanvas.height = H * dpr;
+    uCanvas.style.width = W + 'px';
+    uCanvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    centerX = W / 2;
+    centerY = H / 2;
+    initStarfield();
+}
+
+window.addEventListener('resize', resize);
+resize();
+
+// ─── INTERACTION ───
+let isDragging = false;
+let dragStartX, dragStartY, panStartX, panStartY;
+let dragMoved = false;
+
+const closeBtn = document.getElementById('closeBtn');
+closeBtn.addEventListener('click', releaseFocus);
+
+uCanvas.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    panStartX = panX;
+    panStartY = panY;
+});
+
+uCanvas.addEventListener('mousemove', (e) => {
+    if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+        if (!isFocused()) {
+            panX = panStartX + dx;
+            panY = panStartY + dy;
+        }
+    }
+    checkHover(e.clientX, e.clientY);
+});
+
+uCanvas.addEventListener('mouseup', (e) => {
+    if (!dragMoved) handleClick(e.clientX, e.clientY);
+    isDragging = false;
+});
+uCanvas.addEventListener('mouseleave', () => { isDragging = false; });
+
+uCanvas.addEventListener('wheel', (e) => {
+    if (isFocused()) return;
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 0.92 : 1.08;
+    zoom = Math.max(0.3, Math.min(3, zoom * factor));
+}, { passive: false });
+
+// Touch support
+let lastTouchDist = 0;
+let touchStartTime = 0;
+uCanvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+        isDragging = true;
+        dragMoved = false;
+        touchStartTime = Date.now();
+        dragStartX = e.touches[0].clientX;
+        dragStartY = e.touches[0].clientY;
+        panStartX = panX;
+        panStartY = panY;
+    } else if (e.touches.length === 2) {
+        lastTouchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+    }
+}, { passive: true });
+
+uCanvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1 && isDragging) {
+        const dx = e.touches[0].clientX - dragStartX;
+        const dy = e.touches[0].clientY - dragStartY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) dragMoved = true;
+        if (!isFocused()) {
+            panX = panStartX + dx;
+            panY = panStartY + dy;
+        }
+        checkHover(e.touches[0].clientX, e.touches[0].clientY);
+    } else if (e.touches.length === 2) {
+        const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (lastTouchDist > 0 && !isFocused()) {
+            zoom = Math.max(0.3, Math.min(3, zoom * (dist / lastTouchDist)));
+        }
+        lastTouchDist = dist;
+    }
+}, { passive: false });
+
+uCanvas.addEventListener('touchend', (e) => {
+    if (!dragMoved && Date.now() - touchStartTime < 300) {
+        handleClick(dragStartX, dragStartY);
+    }
+    isDragging = false;
+    lastTouchDist = 0;
+});
+
+// ─── FOCUS HELPERS ───
+function isFocused() {
+    return focusedPlanet !== null || focusedOrbitIndex >= 0;
+}
+
+function releaseFocus() {
+    if (!isFocused()) return;
+    // Animate back
+    focusTargetZoom = preFocusZoom;
+    focusTargetPanX = preFocusPanX;
+    focusTargetPanY = preFocusPanY;
+    focusAnimProgress = 0;
+    focusAnimating = true;
+    focusedPlanet = null;
+    focusedOrbitIndex = -1;
+    closeBtn.classList.remove('visible');
+    panel.classList.remove('visible', 'locked');
+}
+
+function focusOnPlanet(dept, timestamp) {
+    preFocusZoom = zoom;
+    preFocusPanX = panX;
+    preFocusPanY = panY;
+    frozenTime = timestamp || time;
+    focusedPlanet = dept;
+    focusedOrbitIndex = -1;
+
+    // Compute where the planet is right now
+    const scale = Math.min(W, H) * zoom;
+    const orbit = orbitConfigs[dept.orbitIndex];
+    const a = dept._currentAngle || dept.angle;
+    const planetScreenX = centerX + panX + Math.cos(a) * orbit.radius * scale;
+    const planetScreenY = centerY + panY + Math.sin(a) * orbit.radius * scale * 0.55;
+
+    // Target: zoom in 2x, center on planet
+    const targetZoom = Math.min(3, zoom * 2.2);
+    const zoomRatio = targetZoom / zoom;
+    focusTargetZoom = targetZoom;
+    focusTargetPanX = panX - (planetScreenX - centerX) * (zoomRatio - 1) + (centerX - planetScreenX);
+    focusTargetPanY = panY - (planetScreenY - centerY) * (zoomRatio - 1) + (centerY - planetScreenY);
+    focusAnimProgress = 0;
+    focusAnimating = true;
+
+    // Show info panel
+    showPanelFor(dept);
+    panel.classList.add('locked');
+    closeBtn.classList.add('visible');
+}
+
+function focusOnOrbit(orbitIdx, timestamp) {
+    preFocusZoom = zoom;
+    preFocusPanX = panX;
+    preFocusPanY = panY;
+    frozenTime = timestamp || time;
+    focusedOrbitIndex = orbitIdx;
+    focusedPlanet = null;
+
+    // Target: zoom to fit this orbit nicely
+    const orbit = orbitConfigs[orbitIdx];
+    const idealZoom = Math.min(3, 0.42 / orbit.radius);
+    focusTargetZoom = idealZoom;
+    focusTargetPanX = 0;
+    focusTargetPanY = 0;
+    focusAnimProgress = 0;
+    focusAnimating = true;
+
+    // Show first planet of this orbit in panel
+    const depts = departments.filter(d => d.orbitIndex === orbitIdx);
+    if (depts.length > 0) showPanelForOrbit(orbitIdx, depts);
+    panel.classList.add('locked');
+    closeBtn.classList.add('visible');
+}
+
+function showPanelFor(dept) {
+    document.getElementById('panelIcon').textContent = dept.icon;
+    document.getElementById('panelDept').textContent = dept.name;
+    document.getElementById('panelDept').style.color = categories[dept.cat].color;
+    document.getElementById('panelLead').textContent = dept.lead;
+    document.getElementById('panelTeam').textContent = dept.team || '';
+    const tagsEl = document.getElementById('panelTags');
+    tagsEl.innerHTML = dept.tags.map(t => `<span class="tag">${t}</span>`).join('');
+    panel.classList.add('visible');
+}
+
+function showPanelForOrbit(orbitIdx, depts) {
+    const orbit = orbitConfigs[orbitIdx];
+    document.getElementById('panelIcon').textContent = '🪐';
+    document.getElementById('panelDept').textContent = orbit.label;
+    document.getElementById('panelDept').style.color = '#f5d76e';
+    document.getElementById('panelLead').textContent = depts.map(d => d.name).join(' · ');
+    document.getElementById('panelTeam').textContent = depts.map(d => d.lead).join(' · ');
+    const tagsEl = document.getElementById('panelTags');
+    const allTags = depts.flatMap(d => d.tags);
+    const unique = [...new Set(allTags)];
+    tagsEl.innerHTML = unique.map(t => `<span class="tag">${t}</span>`).join('');
+    panel.classList.add('visible');
+}
+
+// ─── CLICK HANDLER ───
+function handleClick(mx, my) {
+    // If already focused, release on any click
+    if (isFocused()) {
+        releaseFocus();
+        return;
+    }
+
+    const scale = Math.min(W, H) * zoom;
+    const cx = centerX + panX;
+    const cy = centerY + panY;
+
+    // Check planet hit first
+    for (const dept of departments) {
+        const orbit = orbitConfigs[dept.orbitIndex];
+        const a = dept._currentAngle || 0;
+        const px = cx + Math.cos(a) * orbit.radius * scale;
+        const py = cy + Math.sin(a) * orbit.radius * scale * 0.55;
+        const r = getPlanetRadius(dept) * zoom;
+        const dist = Math.hypot(mx - px, my - py);
+        if (dist < r + 12) {
+            focusOnPlanet(dept, time);
+            return;
+        }
+    }
+
+    // Check orbit ring hit
+    for (let i = 0; i < orbitConfigs.length; i++) {
+        const orbit = orbitConfigs[i];
+        const rx = orbit.radius * scale;
+        const ry = rx * 0.55;
+        // Check if click is near the ellipse
+        const dx = (mx - cx) / rx;
+        const dy = (my - cy) / ry;
+        const ellipseDist = Math.sqrt(dx * dx + dy * dy);
+        if (Math.abs(ellipseDist - 1) < 0.08) {
+            focusOnOrbit(i, time);
+            return;
+        }
+    }
+}
+
+// ─── HOVER DETECTION ───
+const panel = document.getElementById('infoPanel');
+
+function checkHover(mx, my) {
+    if (isFocused()) return; // don't change hover while focused
+
+    const scale = Math.min(W, H) * zoom;
+    let found = null;
+
+    for (const dept of departments) {
+        const orbit = orbitConfigs[dept.orbitIndex];
+        const a = dept._currentAngle || 0;
+        const px = centerX + panX + Math.cos(a) * orbit.radius * scale;
+        const py = centerY + panY + Math.sin(a) * orbit.radius * scale * 0.55;
+        const r = getPlanetRadius(dept) * zoom;
+        const dist = Math.hypot(mx - px, my - py);
+        if (dist < r + 8) {
+            found = dept;
+            break;
+        }
+    }
+
+    if (found !== hoveredPlanet) {
+        hoveredPlanet = found;
+        if (found) {
+            showPanelFor(found);
+        } else {
+            panel.classList.remove('visible');
+        }
+    }
+}
+
+function getPlanetRadius(dept) {
+    return Math.max(10, 6 + dept.tags.length * 1.8);
+}
+
+// ─── BUILD LEGEND ───
+const legendEl = document.getElementById('legend');
+for (const [key, cat] of Object.entries(categories)) {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<div class="legend-dot" style="background:${cat.color}"></div>${cat.label}`;
+    legendEl.appendChild(item);
+}
+
+// ─── EASING ───
+function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// ─── DRAW ───
+function draw(timestamp) {
+    time = timestamp;
+    ctx.clearRect(0, 0, W, H);
+    drawStarfield(timestamp);
+
+    // ─── FOCUS ANIMATION ───
+    if (focusAnimating) {
+        focusAnimProgress += 0.018;
+        if (focusAnimProgress >= 1) {
+            focusAnimProgress = 1;
+            focusAnimating = false;
+        }
+        const t = easeInOutCubic(focusAnimProgress);
+        zoom = zoom + (focusTargetZoom - zoom) * t * 0.12;
+        panX = panX + (focusTargetPanX - panX) * t * 0.12;
+        panY = panY + (focusTargetPanY - panY) * t * 0.12;
+
+        // Snap when close enough
+        if (Math.abs(zoom - focusTargetZoom) < 0.005 &&
+            Math.abs(panX - focusTargetPanX) < 0.5 &&
+            Math.abs(panY - focusTargetPanY) < 0.5) {
+            zoom = focusTargetZoom;
+            panX = focusTargetPanX;
+            panY = focusTargetPanY;
+            focusAnimating = false;
+        }
+    }
+
+    // Determine effective timestamp for planet positions
+    // When focused, freeze time so planets stop
+    const effectiveTime = isFocused() ? frozenTime : timestamp;
+
+    const scale = Math.min(W, H) * zoom;
+    const cx = centerX + panX;
+    const cy = centerY + panY;
+
+    // Draw orbit rings
+    for (let i = 0; i < orbitConfigs.length; i++) {
+        const orbit = orbitConfigs[i];
+        const rx = orbit.radius * scale;
+        const ry = rx * 0.55;
+
+        const isActiveOrbit = (focusedOrbitIndex === i) ||
+            (focusedPlanet && focusedPlanet.orbitIndex === i);
+        const isDimmed = isFocused() && !isActiveOrbit;
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        if (isActiveOrbit) {
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
+            ctx.lineWidth = 2;
+        } else {
+            ctx.strokeStyle = isDimmed ? 'rgba(255,255,255,0.015)' : 'rgba(255,255,255,0.04)';
+            ctx.lineWidth = 1;
+        }
+        ctx.stroke();
+
+        // Orbit label
+        if (zoom > 0.6) {
+            ctx.save();
+            ctx.font = `${isActiveOrbit ? 'bold ' : ''}${Math.max(8, (isActiveOrbit ? 12 : 10) * zoom)}px Inter`;
+            ctx.fillStyle = isActiveOrbit ? 'rgba(212,175,55,0.4)' :
+                (isDimmed ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.08)');
+            ctx.textAlign = 'center';
+            ctx.fillText(orbit.label, cx, cy - ry - 6 * zoom);
+            ctx.restore();
+        }
+    }
+
+    // Draw sun (Arno Kiegele)
+    const sunDimmed = isFocused() ? 0.4 : 1;
+    const sunR = 30 * zoom;
+    const sunPulse = Math.sin(timestamp * 0.002) * 0.15 + 1;
+
+    // Sun glow layers
+    for (let i = 4; i >= 0; i--) {
+        const gr = sunR * (1 + i * 0.8) * sunPulse;
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
+        grad.addColorStop(0, `rgba(212, 175, 55, ${(0.08 - i * 0.015) * sunDimmed})`);
+        grad.addColorStop(1, 'transparent');
+        ctx.beginPath();
+        ctx.arc(cx, cy, gr, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+    }
+
+    // Sun body
+    ctx.globalAlpha = sunDimmed;
+    const sunGrad = ctx.createRadialGradient(cx - sunR * 0.2, cy - sunR * 0.2, 0, cx, cy, sunR);
+    sunGrad.addColorStop(0, '#fff5d4');
+    sunGrad.addColorStop(0.3, '#f5d76e');
+    sunGrad.addColorStop(0.7, '#d4af37');
+    sunGrad.addColorStop(1, '#b8962e');
+    ctx.beginPath();
+    ctx.arc(cx, cy, sunR, 0, Math.PI * 2);
+    ctx.fillStyle = sunGrad;
+    ctx.fill();
+
+    // Sun corona
+    ctx.beginPath();
+    ctx.arc(cx, cy, sunR + 2, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(245, 215, 110, ${(0.3 + Math.sin(timestamp * 0.003) * 0.15) * sunDimmed})`;
+    ctx.lineWidth = 2 * zoom;
+    ctx.stroke();
+
+    // Sun label
+    ctx.save();
+    ctx.font = `bold ${Math.max(9, 13 * zoom)}px Inter`;
+    ctx.fillStyle = `rgba(255,255,255,${sunDimmed})`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Arno', cx, cy - 5 * zoom);
+    ctx.font = `300 ${Math.max(7, 9 * zoom)}px Inter`;
+    ctx.fillStyle = `rgba(245,215,110,${0.6 * sunDimmed})`;
+    ctx.fillText('Festzeltwirt', cx, cy + 9 * zoom);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    // Draw planets
+    for (const dept of departments) {
+        const orbit = orbitConfigs[dept.orbitIndex];
+        const speed = orbit.speed;
+        dept._currentAngle = dept.angle + effectiveTime * speed;
+        const a = dept._currentAngle;
+
+        // Determine focus state for this planet
+        const isPlanetFocused = focusedPlanet === dept;
+        const isOnFocusedOrbit = focusedOrbitIndex === dept.orbitIndex;
+        const isActive = isPlanetFocused || isOnFocusedOrbit;
+        const isDimmed = isFocused() && !isActive;
+
+        // Scale multiplier for focused planets
+        let scaleMult = 1;
+        if (isPlanetFocused) scaleMult = 1.8;
+        else if (isOnFocusedOrbit) scaleMult = 1.4;
+        else if (isDimmed) scaleMult = 0.7;
+
+        const px = cx + Math.cos(a) * orbit.radius * scale;
+        const py = cy + Math.sin(a) * orbit.radius * scale * 0.55;
+        const baseR = getPlanetRadius(dept) * zoom;
+        const r = baseR * scaleMult;
+        const cat = categories[dept.cat];
+        const isHovered = dept === hoveredPlanet;
+        const highlight = isActive || isHovered;
+
+        ctx.globalAlpha = isDimmed ? 0.2 : 1;
+
+        // Connection line to sun
+        if (highlight && !isDimmed) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.strokeStyle = `${cat.glow}${isActive ? '0.25' : '0.15'})`;
+            ctx.lineWidth = isActive ? 1.5 : 1;
+            ctx.setLineDash([4, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Planet glow
+        const glowSize = isActive ? 4 : (isHovered ? 3 : 1.5);
+        for (let i = 2; i >= 0; i--) {
+            const gr = r * (1 + i * glowSize * 0.4);
+            const grad = ctx.createRadialGradient(px, py, 0, px, py, gr);
+            const alpha = isActive ? 0.25 - i * 0.06 : (isHovered ? 0.2 - i * 0.05 : 0.1 - i * 0.03);
+            grad.addColorStop(0, `${cat.glow}${alpha})`);
+            grad.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(px, py, gr, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+        }
+
+        // Planet body
+        const pGrad = ctx.createRadialGradient(px - r * 0.25, py - r * 0.25, 0, px, py, r);
+        pGrad.addColorStop(0, lighten(cat.color, 40));
+        pGrad.addColorStop(0.6, cat.color);
+        pGrad.addColorStop(1, darken(cat.color, 30));
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+
+        // Pulsing ring for focused/active planets
+        if (isActive) {
+            const pulse = Math.sin(timestamp * 0.004) * 0.2 + 0.8;
+            ctx.beginPath();
+            ctx.arc(px, py, r + 5 * zoom * scaleMult, 0, Math.PI * 2);
+            ctx.strokeStyle = `${cat.glow}${0.5 * pulse})`;
+            ctx.lineWidth = 2.5 * zoom;
+            ctx.stroke();
+
+            // Second ring
+            ctx.beginPath();
+            ctx.arc(px, py, r + 10 * zoom * scaleMult, 0, Math.PI * 2);
+            ctx.strokeStyle = `${cat.glow}${0.15 * pulse})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        } else if (isHovered) {
+            ctx.beginPath();
+            ctx.arc(px, py, r + 4 * zoom, 0, Math.PI * 2);
+            ctx.strokeStyle = `${cat.glow}0.5)`;
+            ctx.lineWidth = 2 * zoom;
+            ctx.stroke();
+        }
+
+        // Planet label
+        if (zoom > 0.5 || isActive) {
+            ctx.save();
+            const fontSize = isActive ? Math.max(11, 14 * zoom) : (isHovered ? Math.max(10, 12 * zoom) : Math.max(8, 9 * zoom));
+            ctx.font = `${(isActive || isHovered) ? '600' : '400'} ${fontSize}px Inter`;
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0,0,0,0.8)';
+            ctx.shadowBlur = 4;
+
+            const label = dept.name;
+            const tw = ctx.measureText(label).width;
+            const ty = py + r + 14 * zoom;
+
+            ctx.fillStyle = 'rgba(3, 0, 16, 0.75)';
+            ctx.shadowBlur = 0;
+            ctx.fillRect(px - tw/2 - 6, ty - fontSize/2 - 3, tw + 12, fontSize + 6);
+
+            ctx.shadowBlur = 4;
+            ctx.fillStyle = isActive ? '#fff' : (isHovered ? '#fff' : 'rgba(255,255,255,0.55)');
+            ctx.fillText(label, px, ty + 1);
+
+            // Lead name below
+            if ((highlight || isActive) && zoom > 0.5) {
+                ctx.font = `300 ${Math.max(8, (isActive ? 11 : 9) * zoom)}px Inter`;
+                ctx.fillStyle = `${cat.glow}0.8)`;
+                const ly = ty + fontSize + 4;
+                ctx.fillText(dept.lead, px, ly);
+
+                // Team below lead for focused planets
+                if (isActive && dept.team) {
+                    ctx.font = `300 ${Math.max(7, 9 * zoom)}px Inter`;
+                    ctx.fillStyle = 'rgba(232,228,223,0.4)';
+                    ctx.fillText(dept.team, px, ly + fontSize);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // Emoji on planet
+        if (zoom > 0.6 || isActive) {
+            ctx.save();
+            ctx.font = `${Math.max(12, r * 0.85)}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(dept.icon, px, py);
+            ctx.restore();
+        }
+
+        ctx.globalAlpha = 1;
+    }
+
+    // Orbit focus: draw navigation arrows between planets
+    if (focusedOrbitIndex >= 0) {
+        const orbitDepts = departments.filter(d => d.orbitIndex === focusedOrbitIndex);
+        // Small hint text
+        ctx.save();
+        ctx.font = `300 ${Math.max(10, 11 * zoom)}px Inter`;
+        ctx.fillStyle = 'rgba(212,175,55,0.3)';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${orbitDepts.length} Bereiche auf dieser Umlaufbahn`, centerX + panX, H - 80);
+        ctx.restore();
+    }
+
+    requestAnimationFrame(draw);
+}
+
+// ─── COLOR HELPERS ───
+function lighten(hex, pct) {
+    const num = parseInt(hex.slice(1), 16);
+    let r = (num >> 16) + pct; if (r > 255) r = 255;
+    let g = ((num >> 8) & 0x00FF) + pct; if (g > 255) g = 255;
+    let b = (num & 0x0000FF) + pct; if (b > 255) b = 255;
+    return `rgb(${r},${g},${b})`;
+}
+
+function darken(hex, pct) {
+    const num = parseInt(hex.slice(1), 16);
+    let r = (num >> 16) - pct; if (r < 0) r = 0;
+    let g = ((num >> 8) & 0x00FF) - pct; if (g < 0) g = 0;
+    let b = (num & 0x0000FF) - pct; if (b < 0) b = 0;
+    return `rgb(${r},${g},${b})`;
+}
+
+// ─── START ───
+requestAnimationFrame(draw);
+</script>
+
+</body>
+</html>

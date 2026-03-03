@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organigramm – Das Mannheimer Oktoberfest</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #e8e4df;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hero Header */
+        .hero {
+            background: linear-gradient(135deg, #1a0f0a 0%, #2d1810 30%, #1a1025 70%, #0a0a0f 100%);
+            padding: 60px 40px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4af37, #f5d76e, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .hero .subtitle {
+            font-size: 1rem;
+            color: rgba(212, 175, 55, 0.6);
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .hero .year-badge {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 6px 20px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: rgba(212, 175, 55, 0.5);
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        /* CEO Card */
+        .ceo-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .ceo-card {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            border-radius: 20px;
+            padding: 30px 50px;
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.1), inset 0 1px 0 rgba(212, 175, 55, 0.2);
+        }
+
+        .ceo-card .role {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #d4af37;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .ceo-card .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #f5d76e;
+            margin-bottom: 6px;
+        }
+
+        .ceo-card .desc {
+            font-size: 0.85rem;
+            color: rgba(232, 228, 223, 0.5);
+            font-weight: 300;
+        }
+
+        /* Connector Lines */
+        .connector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .connector .line {
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(212, 175, 55, 0.4), rgba(212, 175, 55, 0.1));
+        }
+
+        /* Department Grid */
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dept-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .dept-card:hover {
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+
+        .dept-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: 4px 0 0 4px;
+        }
+
+        /* Color coding by category */
+        .dept-card.cat-mgmt::before { background: linear-gradient(to bottom, #d4af37, #b8962e); }
+        .dept-card.cat-admin::before { background: linear-gradient(to bottom, #4a9eff, #3578cc); }
+        .dept-card.cat-marketing::before { background: linear-gradient(to bottom, #e74c8b, #c4366e); }
+        .dept-card.cat-production::before { background: linear-gradient(to bottom, #50c878, #3da35d); }
+        .dept-card.cat-gastro::before { background: linear-gradient(to bottom, #ff8c42, #e07030); }
+        .dept-card.cat-service::before { background: linear-gradient(to bottom, #9b72cf, #7d5aab); }
+        .dept-card.cat-infra::before { background: linear-gradient(to bottom, #5bc0be, #469d9b); }
+
+        .dept-card .dept-icon {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .dept-card .dept-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f0ece6;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .dept-card .dept-lead {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: rgba(212, 175, 55, 0.8);
+            margin-bottom: 4px;
+        }
+
+        .dept-card .dept-team {
+            font-size: 0.78rem;
+            color: rgba(232, 228, 223, 0.4);
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .dept-card .dept-tasks {
+            font-size: 0.8rem;
+            color: rgba(232, 228, 223, 0.55);
+            line-height: 1.6;
+        }
+
+        .dept-card .dept-tasks .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin: 2px 3px 2px 0;
+            font-size: 0.72rem;
+            color: rgba(232, 228, 223, 0.5);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: rgba(212, 175, 55, 0.7);
+            letter-spacing: 1px;
+        }
+
+        .section-header .section-desc {
+            font-size: 0.8rem;
+            color: rgba(232, 228, 223, 0.3);
+            margin-top: 4px;
+        }
+
+        /* Category Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin: 30px 0 10px;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            color: rgba(232, 228, 223, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.mgmt { background: #d4af37; }
+        .legend-dot.admin { background: #4a9eff; }
+        .legend-dot.marketing { background: #e74c8b; }
+        .legend-dot.production { background: #50c878; }
+        .legend-dot.gastro { background: #ff8c42; }
+        .legend-dot.service { background: #9b72cf; }
+        .legend-dot.infra { background: #5bc0be; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.7rem;
+            color: rgba(232, 228, 223, 0.2);
+            letter-spacing: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { padding: 40px 20px 30px; }
+            .dept-grid { grid-template-columns: 1fr; }
+            .ceo-card { padding: 20px 30px; }
+            .legend { gap: 10px; }
+        }
+
+        /* Subtle animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dept-card {
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>Das Mannheimer Oktoberfest</h1>
+    <div class="subtitle">Organigramm</div>
+    <div class="year-badge">Arbeitsbereiche &middot; Leiter &middot; Verantwortlichkeiten</div>
+    <div style="margin-top:18px;position:relative;">
+        <a href="universum.html" style="display:inline-block;padding:8px 22px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);border-radius:10px;color:rgba(212,175,55,0.8);text-decoration:none;font-size:0.8rem;letter-spacing:1px;transition:all 0.3s;">&#127756; Universum-Ansicht</a>
+        <a href="mindmap.html" style="display:inline-block;padding:8px 22px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);border-radius:10px;color:rgba(212,175,55,0.8);text-decoration:none;font-size:0.8rem;letter-spacing:1px;transition:all 0.3s;margin-left:8px;">&#128466; Mindmap</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- CEO -->
+    <div class="ceo-section">
+        <div class="ceo-card">
+            <div class="role">Veranstaltungsorganisation &middot; Produktentwicklung</div>
+            <div class="name">Arno Kiegele</div>
+            <div class="desc">Festzeltwirt &middot; Gesamtverantwortung</div>
+        </div>
+    </div>
+
+    <div class="connector"><div class="line"></div></div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot mgmt"></div>Geschäftsführung</div>
+        <div class="legend-item"><div class="legend-dot admin"></div>Administration</div>
+        <div class="legend-item"><div class="legend-dot marketing"></div>Marketing & Medien</div>
+        <div class="legend-item"><div class="legend-dot production"></div>Produktion & Logistik</div>
+        <div class="legend-item"><div class="legend-dot gastro"></div>Gastronomie</div>
+        <div class="legend-item"><div class="legend-dot service"></div>Service & Sicherheit</div>
+        <div class="legend-item"><div class="legend-dot infra"></div>Infrastruktur & Technik</div>
+    </div>
+
+    <!-- Administration & Finanzen -->
+    <div class="section-header">
+        <h2>Administration & Finanzen</h2>
+        <div class="section-desc">Büro, Personal, Finanzen</div>
+    </div>
+    <div class="dept-grid">
+
+        <div class="dept-card cat-admin" style="animation-delay: 0.05s">
+            <span class="dept-icon">🏢</span>
+            <div class="dept-name">Geschäftsstelle</div>
+            <div class="dept-lead">Sabine Allenberger</div>
+            <div class="dept-tasks">
+                <span class="tag">Büroleitung</span>
+                <span class="tag">Abendkasse</span>
+                <span class="tag">Abrechnung Personal</span>
+                <span class="tag">Rechnungswesen</span>
+                <span class="tag">Ticketing</span>
+                <span class="tag">Info Hotline</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-admin" style="animation-delay: 0.1s">
+            <span class="dept-icon">📊</span>
+            <div class="dept-name">Finanzen & Controlling</div>
+            <div class="dept-lead">Stefan Haas</div>
+            <div class="dept-tasks">
+                <span class="tag">Finanzwesen</span>
+                <span class="tag">Controlling</span>
+                <span class="tag">Budgets & Analysen</span>
+                <span class="tag">Externe Partner</span>
+                <span class="tag">Banken</span>
+                <span class="tag">Wirtschaftsprüfer</span>
+                <span class="tag">Steuerberater</span>
+                <span class="tag">Reporting</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-admin" style="animation-delay: 0.15s">
+            <span class="dept-icon">👥</span>
+            <div class="dept-name">Personal</div>
+            <div class="dept-lead">Dr. Andrea Kiegele</div>
+            <div class="dept-team">Vertretung: Maya Kiegele</div>
+            <div class="dept-tasks">
+                <span class="tag">Personalleitung</span>
+                <span class="tag">Mitarbeiterverträge</span>
+                <span class="tag">Personalanmeldungen</span>
+                <span class="tag">Personalabrechnungen</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Marketing & Kommunikation -->
+    <div class="section-header">
+        <h2>Marketing & Kommunikation</h2>
+        <div class="section-desc">Vermarktung, Presse, Digitale Medien</div>
+    </div>
+    <div class="dept-grid">
+
+        <div class="dept-card cat-marketing" style="animation-delay: 0.2s">
+            <span class="dept-icon">📣</span>
+            <div class="dept-name">Kommunikation, Sponsoring & Vermarktung</div>
+            <div class="dept-lead">Arno Kiegele</div>
+            <div class="dept-team">Sabine Allenberger, Maya Kiegele, Finja Schröder</div>
+            <div class="dept-tasks">
+                <span class="tag">Marketing</span>
+                <span class="tag">Verkaufstiming</span>
+                <span class="tag">Sponsorenakquise</span>
+                <span class="tag">Betreuung Social Media</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-marketing" style="animation-delay: 0.25s">
+            <span class="dept-icon">📰</span>
+            <div class="dept-name">Pressearbeit</div>
+            <div class="dept-lead">Annette Müller</div>
+            <div class="dept-tasks">
+                <span class="tag">Pressearbeit</span>
+                <span class="tag">Öffentlichkeitsarbeit</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-marketing" style="animation-delay: 0.3s">
+            <span class="dept-icon">🌐</span>
+            <div class="dept-name">Website & Buchungssystem</div>
+            <div class="dept-lead">Millenium, Michael Nollenberger</div>
+            <div class="dept-team">Marvin Engelmann, Nicole Kühlper</div>
+            <div class="dept-tasks">
+                <span class="tag">CI-Gestaltung</span>
+                <span class="tag">Website</span>
+                <span class="tag">Grafiken</span>
+                <span class="tag">Werbschilder</span>
+                <span class="tag">Designs</span>
+                <span class="tag">Dekoelemente</span>
+                <span class="tag">Mediakampagnen</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-marketing" style="animation-delay: 0.35s">
+            <span class="dept-icon">🎸</span>
+            <div class="dept-name">Emotionaler Musikfaktor</div>
+            <div class="dept-lead">Rolf Stahlhofen</div>
+            <div class="dept-tasks">
+                <span class="tag">Musik</span>
+                <span class="tag">Emotion</span>
+                <span class="tag">Live</span>
+                <span class="tag">Stimmung</span>
+                <span class="tag">Seele des Fests</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Produktion & Logistik -->
+    <div class="section-header">
+        <h2>Produktion & Logistik</h2>
+        <div class="section-desc">Aufbau, Lager, Transport, Technik</div>
+    </div>
+    <div class="dept-grid">
+
+        <div class="dept-card cat-production" style="animation-delay: 0.35s">
+            <span class="dept-icon">🔧</span>
+            <div class="dept-name">Produktion / Logistik</div>
+            <div class="dept-lead">Matthias Hermann</div>
+            <div class="dept-team">Marius, Lars, Fabi</div>
+            <div class="dept-tasks">
+                <span class="tag">Aufbaukoordination</span>
+                <span class="tag">Große Gewerke</span>
+                <span class="tag">Strom & Leitungsnetz</span>
+                <span class="tag">Dekoration</span>
+                <span class="tag">Vorplatz</span>
+                <span class="tag">Stände</span>
+                <span class="tag">Hotdogstand</span>
+                <span class="tag">Technische Betreuung</span>
+                <span class="tag">Getränkelogistik</span>
+                <span class="tag">Mülllogistik</span>
+                <span class="tag">Lieferlogistik</span>
+                <span class="tag">Lagertransport</span>
+                <span class="tag">Abbaukoordination</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-production" style="animation-delay: 0.4s">
+            <span class="dept-icon">📦</span>
+            <div class="dept-name">Lager</div>
+            <div class="dept-lead">Flynn Kiegele</div>
+            <div class="dept-tasks">
+                <span class="tag">Lagerverwaltung</span>
+                <span class="tag">Materiallieferungen</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-production" style="animation-delay: 0.45s">
+            <span class="dept-icon">🚛</span>
+            <div class="dept-name">Fuhrpark</div>
+            <div class="dept-lead">Frank Eschberger</div>
+            <div class="dept-team">Patrick Löffler, Marc</div>
+            <div class="dept-tasks">
+                <span class="tag">Hebefahrzeuge</span>
+                <span class="tag">Tanks</span>
+                <span class="tag">Ruheraum</span>
+                <span class="tag">Cherry Picker</span>
+                <span class="tag">Boden</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-production" style="animation-delay: 0.5s">
+            <span class="dept-icon">🎛️</span>
+            <div class="dept-name">Produktion Ton & Licht</div>
+            <div class="dept-lead">Günter Jäckle – Showlabor</div>
+            <div class="dept-tasks">
+                <span class="tag">Lichtdesign</span>
+                <span class="tag">Showkonzept</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-production" style="animation-delay: 0.52s">
+            <span class="dept-icon">🔊</span>
+            <div class="dept-name">Ton & Licht – Around GmbH</div>
+            <div class="dept-lead">Around GmbH</div>
+            <div class="dept-team">Stefan (Ton FOH), Julian (Lichtoperator)</div>
+            <div class="dept-tasks">
+                <span class="tag">Ton FOH</span>
+                <span class="tag">Lichtoperator</span>
+                <span class="tag">Tontechnik</span>
+                <span class="tag">Lichttechnik</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-production" style="animation-delay: 0.55s">
+            <span class="dept-icon">🎶</span>
+            <div class="dept-name">Musikalische Acts 2026</div>
+            <div class="dept-lead">Live-Programm</div>
+            <div class="dept-tasks">
+                <span class="tag">Bergluft – Fr 16.10.</span>
+                <span class="tag">Störzelbacher & Strings – Sa 17.10.</span>
+                <span class="tag">Ois Easy – Fr 23. & Sa 24.10.</span>
+                <span class="tag">Ois Easy Frühschoppen – So 25.10.</span>
+                <span class="tag">Münchner G'schichten – Fr 30. & Sa 31.10.</span>
+                <span class="tag">Blechblos'n – Fr 06. & Sa 07.11.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Gastronomie -->
+    <div class="section-header">
+        <h2>Gastronomie</h2>
+        <div class="section-desc">Küche, Bar, VIP, Kasse</div>
+    </div>
+    <div class="dept-grid">
+
+        <div class="dept-card cat-gastro" style="animation-delay: 0.5s">
+            <span class="dept-icon">🍳</span>
+            <div class="dept-name">Speisen & Getränke</div>
+            <div class="dept-lead">Corinna Ludkowski</div>
+            <div class="dept-team">Koordination</div>
+            <div class="dept-tasks">
+                <span class="tag">Erfassung</span>
+                <span class="tag">Küche</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-gastro" style="animation-delay: 0.52s">
+            <span class="dept-icon">👨‍🍳</span>
+            <div class="dept-name">Küche</div>
+            <div class="dept-lead">Volmar</div>
+            <div class="dept-team">Tobias (Gepäck)</div>
+            <div class="dept-tasks">
+                <span class="tag">Küchenchef</span>
+                <span class="tag">Speisen</span>
+                <span class="tag">Küchenablauf</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-gastro" style="animation-delay: 0.55s">
+            <span class="dept-icon">🍸</span>
+            <div class="dept-name">Rudis Bar</div>
+            <div class="dept-lead">Leitung</div>
+            <div class="dept-team">Nils, Celsius</div>
+            <div class="dept-tasks">
+                <span class="tag">Teamleitung</span>
+                <span class="tag">Inventur</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-gastro" style="animation-delay: 0.6s">
+            <span class="dept-icon">✨</span>
+            <div class="dept-name">7. Himmel</div>
+            <div class="dept-lead">Erika</div>
+            <div class="dept-team">Barth de Bruijn (DJ)</div>
+            <div class="dept-tasks">
+                <span class="tag">VIP-Bereich</span>
+                <span class="tag">DJ</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-gastro" style="animation-delay: 0.65s">
+            <span class="dept-icon">💰</span>
+            <div class="dept-name">Kasse</div>
+            <div class="dept-lead">Petra Jakob</div>
+            <div class="dept-team">Dana Jakob</div>
+            <div class="dept-tasks">
+                <span class="tag">Kassenauswahl</span>
+                <span class="tag">Kassenbetrieb</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-gastro" style="animation-delay: 0.7s">
+            <span class="dept-icon">🍽️</span>
+            <div class="dept-name">Spülen</div>
+            <div class="dept-lead">Kaya Schütz</div>
+            <div class="dept-team">Vedat Alicioglu</div>
+            <div class="dept-tasks">
+                <span class="tag">Einweisung</span>
+                <span class="tag">Waren ziehen</span>
+                <span class="tag">2x täglich</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sicherheit & Service -->
+    <div class="section-header">
+        <h2>Sicherheit & Service</h2>
+        <div class="section-desc">Sicherheitskonzept, Reinigung</div>
+    </div>
+    <div class="dept-grid">
+
+        <div class="dept-card cat-service" style="animation-delay: 0.75s">
+            <span class="dept-icon">🛡️</span>
+            <div class="dept-name">Sicherheit</div>
+            <div class="dept-lead">Dietmar Trempert</div>
+            <div class="dept-team">Marcus Pabst</div>
+            <div class="dept-tasks">
+                <span class="tag">Sicherheitskonzept</span>
+                <span class="tag">Bindeglied Polizei</span>
+                <span class="tag">Durchführung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-service" style="animation-delay: 0.8s">
+            <span class="dept-icon">🧹</span>
+            <div class="dept-name">Reinigung</div>
+            <div class="dept-lead">Firma Weidner</div>
+            <div class="dept-tasks">
+                <span class="tag">Zeltreinigung</span>
+                <span class="tag">Vor Veranstaltung</span>
+                <span class="tag">Nach jedem Event</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Infrastruktur & Technik -->
+    <div class="section-header">
+        <h2>Infrastruktur & Technik</h2>
+        <div class="section-desc">Zeltbau, Elektro, Heizung, Deko, Sanitär</div>
+    </div>
+    <div class="dept-grid">
+
+        <div class="dept-card cat-infra" style="animation-delay: 0.85s">
+            <span class="dept-icon">🪵</span>
+            <div class="dept-name">Holz, Pergola & Barrieren</div>
+            <div class="dept-lead">Csabi Treso</div>
+            <div class="dept-tasks">
+                <span class="tag">Holzarbeiten</span>
+                <span class="tag">Pergola</span>
+                <span class="tag">Barrieren</span>
+                <span class="tag">Außengestaltung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 0.87s">
+            <span class="dept-icon">🏗️</span>
+            <div class="dept-name">Zeltbau & Giebel</div>
+            <div class="dept-lead">Daniela Hiel</div>
+            <div class="dept-tasks">
+                <span class="tag">Giebel</span>
+                <span class="tag">Zeltstruktur</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 0.9s">
+            <span class="dept-icon">🎨</span>
+            <div class="dept-name">Innengestaltung & Deckendeko</div>
+            <div class="dept-lead">Timo</div>
+            <div class="dept-tasks">
+                <span class="tag">Deckendekoration</span>
+                <span class="tag">Innengestaltung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 0.92s">
+            <span class="dept-icon">🎨</span>
+            <div class="dept-name">Maler</div>
+            <div class="dept-lead">Amando Cepollaro</div>
+            <div class="dept-tasks">
+                <span class="tag">Malerarbeiten</span>
+                <span class="tag">Bei Bedarf Saniertung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 0.95s">
+            <span class="dept-icon">⚡</span>
+            <div class="dept-name">Elektro</div>
+            <div class="dept-lead">Joachim Ries</div>
+            <div class="dept-team">Sax, Klee, Ralf Ho</div>
+            <div class="dept-tasks">
+                <span class="tag">Elektroanschlüsse</span>
+                <span class="tag">Rohr auf Erdsteigleitung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 0.97s">
+            <span class="dept-icon">🔥</span>
+            <div class="dept-name">Heizung</div>
+            <div class="dept-lead">Duborg</div>
+            <div class="dept-tasks">
+                <span class="tag">Heizanlage</span>
+                <span class="tag">Wärmeversorgung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 1.0s">
+            <span class="dept-icon">💡</span>
+            <div class="dept-name">Licht & Klima</div>
+            <div class="dept-lead">KOS Klima</div>
+            <div class="dept-team">Heike (midi, 360)</div>
+            <div class="dept-tasks">
+                <span class="tag">Lichttechnik</span>
+                <span class="tag">Klimaanlage</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 1.02s">
+            <span class="dept-icon">🚿</span>
+            <div class="dept-name">WC & Sanitär</div>
+            <div class="dept-lead">D&T Service</div>
+            <div class="dept-tasks">
+                <span class="tag">WC-Container</span>
+                <span class="tag">Garnituren</span>
+                <span class="tag">WC-Anschluss</span>
+                <span class="tag">Ordnung</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 1.05s">
+            <span class="dept-icon">🏗️</span>
+            <div class="dept-name">Erdarbeiten</div>
+            <div class="dept-lead">Merx</div>
+            <div class="dept-tasks">
+                <span class="tag">Erdarbeiten</span>
+                <span class="tag">Gefälle</span>
+            </div>
+        </div>
+
+        <div class="dept-card cat-infra" style="animation-delay: 1.07s">
+            <span class="dept-icon">🔩</span>
+            <div class="dept-name">Metall</div>
+            <div class="dept-lead">Metallbau</div>
+            <div class="dept-tasks">
+                <span class="tag">Metallarbeiten</span>
+                <span class="tag">Konstruktion</span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    DAS MANNHEIMER OKTOBERFEST &middot; ORGANIGRAMM 2025
+</div>
+
+<script>
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.dept-card').forEach(card => {
+        card.style.animationPlayState = 'paused';
+        observer.observe(card);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindmap – Das Mannheimer Oktoberfest</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f7f4;
+            color: #2a2a2a;
+            overflow: auto;
+        }
+
+        @media print {
+            body { background: #fff; }
+            .toolbar { display: none !important; }
+        }
+
+        .toolbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(248,247,244,0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #e0ddd8;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar .title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #8b7730;
+            flex: 1;
+        }
+
+        .toolbar a, .toolbar button {
+            padding: 5px 14px;
+            background: rgba(212,175,55,0.1);
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 6px;
+            color: #8b7730;
+            text-decoration: none;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .toolbar a:hover, .toolbar button:hover {
+            background: rgba(212,175,55,0.2);
+        }
+
+        .mindmap-container {
+            padding: 70px 40px 60px 40px;
+            min-height: 100vh;
+        }
+
+        svg.mindmap {
+            display: block;
+            transition: width 0.3s, height 0.3s;
+        }
+
+        /* Node styles */
+        .node-root rect { fill: #c5cae8; stroke: #9aa2d1; stroke-width: 1.5; rx: 10; }
+        .node-root text { fill: #2a2a50; font-weight: 700; font-size: 14px; }
+        .node-root .sub { fill: #5a5a80; font-weight: 400; font-size: 10px; }
+
+        .node-branch rect { fill: #b2d8e4; stroke: #8bc4d6; stroke-width: 1; rx: 8; }
+        .node-branch text { fill: #1a3a4a; font-weight: 600; font-size: 12px; }
+
+        .node-dept rect { fill: #b8e6cc; stroke: #8bd4a8; stroke-width: 1; rx: 7; }
+        .node-dept text { fill: #1a4a2a; font-weight: 500; font-size: 11px; }
+        .node-dept .person { fill: #3a7a4a; font-weight: 400; font-size: 9.5px; font-style: italic; }
+
+        .node-task rect { fill: #d4f0dc; stroke: #a8ddb8; stroke-width: 0.8; rx: 6; }
+        .node-task text { fill: #2a5a3a; font-weight: 400; font-size: 10px; }
+
+        .connector {
+            fill: none;
+            stroke: #c0d8c8;
+            stroke-width: 1.2;
+        }
+
+        .connector-branch {
+            stroke: #a8c8d8;
+        }
+
+        /* Clickable nodes */
+        g.clickable { cursor: pointer; }
+        g.clickable:hover rect {
+            filter: brightness(0.95);
+            stroke-width: 2;
+        }
+
+        .badge {
+            font-size: 9px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div class="title">Das Mannheimer Oktoberfest – Mindmap</div>
+    <a href="index.html">Karten</a>
+    <a href="universum.html">Universum</a>
+    <button id="btnExpandAll">Alle öffnen</button>
+    <button id="btnCollapseAll">Alle schließen</button>
+    <button onclick="window.print()">Drucken / PDF</button>
+</div>
+
+<div class="mindmap-container">
+    <svg class="mindmap" id="mindmapSvg"></svg>
+</div>
+
+<script>
+const tree = {
+    label: 'Das Mannheimer\nOktoberfest',
+    sub: 'Arno · Festzeltwirt',
+    type: 'root',
+    _expanded: true,
+    children: [
+        {
+            label: 'Administration',
+            type: 'branch',
+            _expanded: false,
+            children: [
+                {
+                    label: 'Geschäftsstelle',
+                    person: 'Sabine Allenberger',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Büroleitung', type: 'task' },
+                        { label: 'Abendkasse', type: 'task' },
+                        { label: 'Abrechnung Personal', type: 'task' },
+                        { label: 'Rechnungswesen', type: 'task' },
+                        { label: 'Ticketing', type: 'task' },
+                        { label: 'Info Hotline', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Finanzen & Controlling',
+                    person: 'Stefan Haas',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Finanzwesen', type: 'task' },
+                        { label: 'Controlling', type: 'task' },
+                        { label: 'Budgets & Analysen', type: 'task' },
+                        { label: 'Banken / Wirtschaftsprüfer', type: 'task' },
+                        { label: 'Reporting', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Personal',
+                    person: 'Dr. Andrea Kiegele (Maya)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Personalleitung', type: 'task' },
+                        { label: 'Mitarbeiterverträge', type: 'task' },
+                        { label: 'Personalanmeldungen', type: 'task' },
+                        { label: 'Personalabrechnungen', type: 'task' },
+                    ]
+                },
+            ]
+        },
+        {
+            label: 'Marketing & Medien',
+            type: 'branch',
+            _expanded: false,
+            children: [
+                {
+                    label: 'Kommunikation & Sponsoring',
+                    person: 'Arno, Sabine, Maya, Finja',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Marketing', type: 'task' },
+                        { label: 'Verkaufstiming', type: 'task' },
+                        { label: 'Sponsorenakquise', type: 'task' },
+                        { label: 'Social Media', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Pressearbeit',
+                    person: 'Annette Müller',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Presse', type: 'task' },
+                        { label: 'Öffentlichkeitsarbeit', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Website & Buchungssystem',
+                    person: 'Millenium / Nollenberger',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'CI-Gestaltung', type: 'task' },
+                        { label: 'Website', type: 'task' },
+                        { label: 'Grafiken & Werbschilder', type: 'task' },
+                        { label: 'Mediakampagnen', type: 'task' },
+                    ]
+                },
+            ]
+        },
+        {
+            label: 'Produktion & Logistik',
+            type: 'branch',
+            _expanded: false,
+            children: [
+                {
+                    label: 'Produktion / Logistik',
+                    person: 'Matthias Hermann (Marius, Lars, Fabi)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Aufbaukoordination', type: 'task' },
+                        { label: 'Große Gewerke', type: 'task' },
+                        { label: 'Strom & Leitungsnetz', type: 'task' },
+                        { label: 'Dekoration & Vorplatz', type: 'task' },
+                        { label: 'Getränkelogistik', type: 'task' },
+                        { label: 'Müll-/Lieferlogistik', type: 'task' },
+                        { label: 'Abbaukoordination', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Lager',
+                    person: 'Flynn Kiegele',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Lagerverwaltung', type: 'task' },
+                        { label: 'Materiallieferungen', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Fuhrpark',
+                    person: 'Frank Eschberger (Patrick, Marc)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Hebefahrzeuge', type: 'task' },
+                        { label: 'Tanks & Cherry Picker', type: 'task' },
+                        { label: 'Boden', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Produktion Ton & Licht',
+                    person: '',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Günter Jäckle – Showlabor', type: 'task' },
+                        { label: 'Around GmbH – Stefan (Ton FOH)', type: 'task' },
+                        { label: 'Around GmbH – Julian (Lichtoperator)', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Musikalische Acts',
+                    person: 'Live-Programm 2026',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Bergluft – Fr 16.10.', type: 'task' },
+                        { label: 'Störzelbacher & Strings – Sa 17.10.', type: 'task' },
+                        { label: 'Ois Easy – Fr 23.10. & Sa 24.10.', type: 'task' },
+                        { label: 'Ois Easy Frühschoppen – So 25.10.', type: 'task' },
+                        { label: 'Münchner G\'schichten – Fr 30.10. & Sa 31.10.', type: 'task' },
+                        { label: 'Blechblos\'n – Fr 06.11. & Sa 07.11.', type: 'task' },
+                    ]
+                },
+            ]
+        },
+        {
+            label: 'Gastronomie',
+            type: 'branch',
+            _expanded: false,
+            children: [
+                {
+                    label: 'Speisen & Getränke',
+                    person: 'Corinna Ludkowski / Volmar (Küchenchef)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Erfassung & Küche', type: 'task' },
+                        { label: 'Küchenablauf', type: 'task' },
+                        { label: 'Speiseplanung', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Rudis Bar',
+                    person: 'Nils, Celsius',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Teamleitung', type: 'task' },
+                        { label: 'Inventur', type: 'task' },
+                    ]
+                },
+                {
+                    label: '7. Himmel',
+                    person: 'Erika / Barth de Bruijn (DJ)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'VIP-Bereich', type: 'task' },
+                        { label: 'DJ', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Kasse',
+                    person: 'Petra Jakob (Dana Jakob)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Kassenauswahl', type: 'task' },
+                        { label: 'Kassenbetrieb', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Spülen',
+                    person: 'Kaya Schütz (Vedat)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Einweisung', type: 'task' },
+                        { label: 'Waren ziehen 2x täglich', type: 'task' },
+                    ]
+                },
+            ]
+        },
+        {
+            label: 'Sicherheit & Service',
+            type: 'branch',
+            _expanded: false,
+            children: [
+                {
+                    label: 'Sicherheit',
+                    person: 'Dietmar Trempert (Marcus Pabst)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Sicherheitskonzept', type: 'task' },
+                        { label: 'Bindeglied Polizei', type: 'task' },
+                        { label: 'Durchführung', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Reinigung',
+                    person: 'Firma Weidner',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Zeltreinigung vor Event', type: 'task' },
+                        { label: 'Reinigung nach jedem Event', type: 'task' },
+                    ]
+                },
+            ]
+        },
+        {
+            label: 'Infrastruktur & Technik',
+            type: 'branch',
+            _expanded: false,
+            children: [
+                {
+                    label: 'Holz, Pergola & Barrieren',
+                    person: 'Csabi Treso',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Holzarbeiten', type: 'task' },
+                        { label: 'Pergola & Barrieren', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Zeltbau & Giebel',
+                    person: 'Daniela Hiel',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Giebel', type: 'task' },
+                        { label: 'Zeltstruktur', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Innengestaltung',
+                    person: 'Timo / Amando Cepollaro',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Deckendeko', type: 'task' },
+                        { label: 'Malerarbeiten', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Elektro',
+                    person: 'Joachim Ries (Sax, Klee, Ralf)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Elektroanschlüsse', type: 'task' },
+                        { label: 'Leitungen', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Heizung & Klima',
+                    person: 'Duborg / KOS Klima (Heike)',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Heizanlage', type: 'task' },
+                        { label: 'Lichttechnik', type: 'task' },
+                        { label: 'Klimaanlage', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'WC & Sanitär',
+                    person: 'D&T Service / Merx',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'WC-Container', type: 'task' },
+                        { label: 'Erdarbeiten & Gefälle', type: 'task' },
+                    ]
+                },
+                {
+                    label: 'Metall',
+                    person: 'Metallbau',
+                    type: 'dept',
+                    _expanded: false,
+                    children: [
+                        { label: 'Metallarbeiten', type: 'task' },
+                        { label: 'Konstruktion', type: 'task' },
+                    ]
+                },
+            ]
+        },
+    ]
+};
+
+// ─── LAYOUT CONFIG ───
+const CFG = {
+    nodeH: 36,
+    taskH: 28,
+    rootW: 200, rootH: 56,
+    branchW: 180,
+    deptW: 210,
+    taskW: 190,
+    gapY: 6,
+    gapX: 50,
+    personLineH: 14,
+    paddingX: 14,
+};
+
+// ─── ASSIGN IDs ───
+let idCounter = 0;
+function assignIds(node) {
+    node._id = idCounter++;
+    if (node.children) node.children.forEach(assignIds);
+}
+assignIds(tree);
+
+// ─── LAYOUT ───
+function measureNode(node) {
+    if (node.type === 'root') return { w: CFG.rootW, h: CFG.rootH };
+    if (node.type === 'branch') return { w: CFG.branchW, h: CFG.nodeH };
+    if (node.type === 'dept') {
+        return { w: CFG.deptW, h: node.person ? CFG.nodeH + CFG.personLineH : CFG.nodeH };
+    }
+    return { w: CFG.taskW, h: CFG.taskH };
+}
+
+function visibleChildren(node) {
+    if (!node.children || !node._expanded) return [];
+    return node.children;
+}
+
+function layoutTree(node, x, y) {
+    const size = measureNode(node);
+    node._x = x;
+    node._y = y;
+    node._w = size.w;
+    node._h = size.h;
+
+    const kids = visibleChildren(node);
+    if (kids.length === 0) {
+        node._totalH = size.h;
+        return;
+    }
+
+    const childX = x + size.w + CFG.gapX;
+    let totalChildH = 0;
+    for (const child of kids) {
+        layoutTree(child, childX, 0);
+        totalChildH += child._totalH;
+    }
+    totalChildH += (kids.length - 1) * CFG.gapY;
+
+    node._totalH = Math.max(size.h, totalChildH);
+
+    const startY = y + (node._totalH - totalChildH) / 2;
+    let cy = startY;
+    for (const child of kids) {
+        repositionY(child, cy);
+        cy += child._totalH + CFG.gapY;
+    }
+}
+
+function repositionY(node, y) {
+    const centerOffset = (node._totalH - node._h) / 2;
+    node._y = y + centerOffset;
+
+    const kids = visibleChildren(node);
+    let cy = y;
+    for (const child of kids) {
+        repositionY(child, cy);
+        cy += child._totalH + CFG.gapY;
+    }
+}
+
+// ─── RENDER ───
+const svg = document.getElementById('mindmapSvg');
+const NS = 'http://www.w3.org/2000/svg';
+
+function el(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    return e;
+}
+
+function hasChildren(node) {
+    return node.children && node.children.length > 0;
+}
+
+function render() {
+    svg.innerHTML = '';
+    layoutTree(tree, 30, 30);
+
+    // Size
+    const bounds = getMaxBounds(tree);
+    svg.setAttribute('width', bounds.x + 60);
+    svg.setAttribute('height', bounds.y + 60);
+    svg.setAttribute('viewBox', `0 0 ${bounds.x + 60} ${bounds.y + 60}`);
+
+    // Draw connectors first (behind nodes)
+    drawConnectors(tree);
+    // Draw nodes on top
+    drawNodes(tree);
+}
+
+function getMaxBounds(node) {
+    let maxX = node._x + node._w;
+    let maxY = node._y + node._h;
+    for (const c of visibleChildren(node)) {
+        const b = getMaxBounds(c);
+        maxX = Math.max(maxX, b.x);
+        maxY = Math.max(maxY, b.y);
+    }
+    return { x: maxX, y: maxY };
+}
+
+function drawConnectors(node) {
+    const kids = visibleChildren(node);
+    if (kids.length === 0) return;
+
+    const fromX = node._x + node._w;
+    const fromY = node._y + node._h / 2;
+
+    for (const child of kids) {
+        const toX = child._x;
+        const toY = child._y + child._h / 2;
+        const midX = fromX + (toX - fromX) * 0.5;
+
+        svg.appendChild(el('path', {
+            d: `M${fromX},${fromY} C${midX},${fromY} ${midX},${toY} ${toX},${toY}`,
+            class: node.type === 'root' ? 'connector connector-branch' : 'connector',
+        }));
+        drawConnectors(child);
+    }
+}
+
+function drawNodes(node) {
+    const g = el('g', { class: `node-${node.type}` });
+    const canClick = hasChildren(node) && node.type !== 'task';
+
+    if (canClick) {
+        g.classList.add('clickable');
+        g.addEventListener('click', () => {
+            node._expanded = !node._expanded;
+            render();
+        });
+    }
+
+    // Rect
+    g.appendChild(el('rect', {
+        x: node._x, y: node._y,
+        width: node._w, height: node._h,
+    }));
+
+    if (node.type === 'root') {
+        const lines = node.label.split('\n');
+        const t1 = el('text', {
+            x: node._x + node._w / 2, y: node._y + 22,
+            'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        });
+        t1.textContent = lines[0];
+        g.appendChild(t1);
+
+        const t2 = el('text', {
+            x: node._x + node._w / 2, y: node._y + 38,
+            'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        });
+        t2.textContent = lines[1];
+        g.appendChild(t2);
+
+        const tsub = el('text', {
+            x: node._x + node._w / 2, y: node._y + 52,
+            'text-anchor': 'middle', 'dominant-baseline': 'middle',
+            class: 'sub',
+        });
+        tsub.textContent = node.sub;
+        g.appendChild(tsub);
+    } else {
+        const textY = node.person ? node._y + CFG.nodeH / 2 - 2 : node._y + node._h / 2;
+
+        const t = el('text', {
+            x: node._x + CFG.paddingX, y: textY,
+            'dominant-baseline': 'middle',
+        });
+        t.textContent = node.label;
+        g.appendChild(t);
+
+        if (node.person) {
+            const tp = el('text', {
+                x: node._x + CFG.paddingX,
+                y: node._y + CFG.nodeH / 2 + CFG.personLineH - 1,
+                'dominant-baseline': 'middle',
+                class: 'person',
+            });
+            tp.textContent = node.person;
+            g.appendChild(tp);
+        }
+    }
+
+    // Expand/collapse indicator
+    if (hasChildren(node) && node.type !== 'task') {
+        const indicatorY = node.person ? node._y + CFG.nodeH / 2 - 2 : node._y + node._h / 2;
+
+        if (node._expanded) {
+            // "−" when open
+            const ind = el('text', {
+                x: node._x + node._w - 14, y: indicatorY,
+                'dominant-baseline': 'middle', 'text-anchor': 'middle',
+                'font-size': '14', fill: '#6a8a6a', 'font-weight': '700',
+            });
+            ind.textContent = '−';
+            g.appendChild(ind);
+        } else {
+            // "+" and count badge when collapsed
+            const ind = el('text', {
+                x: node._x + node._w - 14, y: indicatorY,
+                'dominant-baseline': 'middle', 'text-anchor': 'middle',
+                'font-size': '14', fill: '#6a8a6a', 'font-weight': '700',
+            });
+            ind.textContent = '+';
+            g.appendChild(ind);
+
+            // Count badge
+            const count = node.children.length;
+            const bx = node._x + node._w + 4;
+            const by = node._y + node._h / 2;
+            const br = 9;
+            g.appendChild(el('circle', {
+                cx: bx + br, cy: by, r: br,
+                fill: '#8bc4d6', stroke: 'none',
+            }));
+            const bt = el('text', {
+                x: bx + br, y: by + 1,
+                'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                class: 'badge', fill: '#fff',
+            });
+            bt.textContent = count;
+            g.appendChild(bt);
+        }
+    }
+
+    svg.appendChild(g);
+
+    for (const child of visibleChildren(node)) {
+        drawNodes(child);
+    }
+}
+
+// ─── EXPAND / COLLAPSE ALL ───
+function setAllExpanded(node, val) {
+    if (hasChildren(node)) node._expanded = val;
+    if (node.children) node.children.forEach(c => setAllExpanded(c, val));
+}
+
+document.getElementById('btnExpandAll').addEventListener('click', () => {
+    setAllExpanded(tree, true);
+    render();
+});
+
+document.getElementById('btnCollapseAll').addEventListener('click', () => {
+    setAllExpanded(tree, false);
+    tree._expanded = true; // root stays open
+    render();
+});
+
+// ─── INIT ───
+render();
+</script>
+
+</body>
+</html>
